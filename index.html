@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ronnin Studios — Roblox Development Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15130E;
+    --ink-2:#1C1913;
+    --paper:#EEE7D3;
+    --paper-dim:#E3DAC2;
+    --seal:#A6362A;
+    --seal-dim:#7C271E;
+    --gold:#C9A44C;
+    --text-soft:#B9AF9A;
+    --text-faint:#8B8270;
+    --line:rgba(201,164,76,0.18);
+    --display: 'Shippori Mincho', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+  a{color:inherit;}
+  ::selection{background:var(--seal); color:var(--paper);}
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  h1,h2,h3{font-family:var(--display); font-weight:700; letter-spacing:0.01em;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-head h2{font-size:clamp(28px,4vw,42px); color:var(--paper); line-height:1.2;}
+  .section-head p{color:var(--text-soft); margin-top:16px; font-size:16px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(21,19,14,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:72px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--display); font-size:19px; letter-spacing:0.03em; color:var(--paper);}
+  .brand .mark{color:var(--seal); font-size:22px;}
+  .navlinks{display:flex; gap:34px; font-size:14px; color:var(--text-soft);}
+  .navlinks a{text-decoration:none; transition:color .2s;}
+  .navlinks a:hover{color:var(--gold);}
+  .nav-cta{
+    font-family:var(--mono); font-size:13px; letter-spacing:0.05em;
+    background:var(--seal); color:var(--paper); padding:10px 20px;
+    border:1px solid var(--seal); text-decoration:none; transition:all .2s;
+  }
+  .nav-cta:hover{background:transparent; color:var(--seal);}
+  @media (max-width:760px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    position:relative;
+    padding:120px 24px 80px;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(169,54,42,0.12), transparent 70%),
+      var(--ink);
+    overflow:hidden;
+  }
+  .hero-kanji{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-size:min(60vw,720px); color:rgba(201,164,76,0.045);
+    line-height:1; pointer-events:none; user-select:none; z-index:0;
+  }
+  .hero-brush{
+    position:absolute; top:14%; left:50%; transform:translateX(-50%);
+    width:min(90vw,560px); opacity:0.5; z-index:0;
+  }
+  .hero-inner{position:relative; z-index:1;}
+  .hero .eyebrow{justify-content:center;}
+  .hero .eyebrow::before{display:none;}
+  .hero h1{
+    font-size:clamp(48px,10vw,108px);
+    color:var(--paper);
+    letter-spacing:0.02em;
+    line-height:1;
+  }
+  .hero .sub{
+    font-size:clamp(16px,2vw,19px);
+    color:var(--text-soft);
+    max-width:540px;
+    margin:26px auto 0;
+  }
+  .hero-ctas{display:flex; gap:16px; justify-content:center; margin-top:44px; flex-wrap:wrap;}
+  .btn-primary{
+    font-family:var(--mono); font-size:13.5px; letter-spacing:0.05em;
+    background:var(--seal); color:var(--paper); padding:16px 32px;
+    text-decoration:none; border:1px solid var(--seal); transition:all .25s;
+    position:relative;
+  }
+  .btn-primary:hover{background:var(--seal-dim); border-color:var(--seal-dim); transform:translateY(-2px);}
+  .btn-ghost{
+    font-family:var(--mono); font-size:13.5px; letter-spacing:0.05em;
+    color:var(--paper); padding:16px 32px; text-decoration:none;
+    border:1px solid var(--line); transition:all .25s;
+  }
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold);}
+
+  .scroll-cue{
+    position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+    font-family:var(--mono); font-size:11px; letter-spacing:0.2em; color:var(--text-faint);
+    display:flex; flex-direction:column; align-items:center; gap:10px; z-index:1;
+  }
+  .scroll-cue .line{width:1px; height:34px; background:linear-gradient(var(--gold),transparent); animation:scrolldown 2s infinite;}
+  @keyframes scrolldown{0%{opacity:0.2;} 50%{opacity:1;} 100%{opacity:0.2;}}
+
+  /* ---------- BRUSH DIVIDER ---------- */
+  .divider{width:100%; height:34px; display:block; margin:0 auto;}
+  .divider svg{width:100%; height:100%; display:block;}
+
+  /* ---------- SEAL STAMP (signature element) ---------- */
+  .seal-stamp{
+    width:112px; height:112px; flex-shrink:0;
+    opacity:0; transform:scale(1.7) rotate(-14deg);
+    transition:opacity .5s ease, transform .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  .seal-stamp.stamped{opacity:1; transform:scale(1) rotate(-8deg);}
+
+  /* ---------- ABOUT ---------- */
+  .about{padding:150px 0 120px; position:relative;}
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:64px; align-items:start;}
+  .about-grid p{color:var(--text-soft); font-size:16px; margin-bottom:16px;}
+  .about-side{
+    border:1px solid var(--line); padding:32px; display:flex; align-items:center; gap:22px;
+  }
+  .about-side .txt{font-family:var(--mono); font-size:12.5px; color:var(--text-soft); letter-spacing:0.04em;}
+  .about-side .txt b{color:var(--gold); display:block; font-size:13px; margin-bottom:6px; letter-spacing:0.08em;}
+  @media (max-width:820px){ .about-grid{grid-template-columns:1fr;} }
+
+  /* ---------- ROLES ---------- */
+  .roles{padding:100px 0 120px;}
+  .role-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line);}
+  .role-card{
+    background:var(--ink); padding:32px 26px; transition:background .25s;
+  }
+  .role-card:hover{background:var(--ink-2);}
+  .role-card .icon{width:30px; height:30px; color:var(--gold); margin-bottom:18px;}
+  .role-card h3{font-family:var(--body); font-weight:600; font-size:15.5px; color:var(--paper); margin-bottom:8px; letter-spacing:0.01em;}
+  .role-card p{font-size:13.5px; color:var(--text-faint); line-height:1.5;}
+  @media (max-width:900px){ .role-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .role-grid{grid-template-columns:1fr;} }
+
+  /* ---------- PROCESS ---------- */
+  .process{padding:100px 0 120px; background:var(--ink-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:36px;}
+  .step{position:relative; padding-top:20px;}
+  .step .num{font-family:var(--mono); font-size:13px; color:var(--seal); letter-spacing:0.06em; margin-bottom:14px; display:block;}
+  .step h3{font-family:var(--body); font-weight:600; font-size:16px; color:var(--paper); margin-bottom:8px;}
+  .step p{font-size:13.5px; color:var(--text-faint);}
+  .step::before{content:""; position:absolute; top:0; left:0; width:26px; height:1px; background:var(--gold);}
+  @media (max-width:820px){ .steps{grid-template-columns:1fr 1fr; row-gap:40px;} }
+  @media (max-width:520px){ .steps{grid-template-columns:1fr;} }
+
+  /* ---------- APPLY / FORM ---------- */
+  .apply{padding:130px 0 140px; position:relative;}
+  .apply-head{display:flex; align-items:flex-start; justify-content:space-between; gap:40px; margin-bottom:56px; flex-wrap:wrap;}
+  .apply-head .section-head{margin-bottom:0;}
+
+  form{
+    background:var(--paper);
+    color:var(--ink);
+    padding:56px;
+    position:relative;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.6);
+  }
+  form::before{
+    content:""; position:absolute; inset:10px;
+    border:1px solid rgba(21,19,14,0.15);
+    pointer-events:none;
+  }
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px 32px;}
+  .field{display:flex; flex-direction:column; gap:8px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--seal-dim); font-weight:600;
+  }
+  .field .hint{font-size:12px; color:var(--text-faint); font-family:var(--body); text-transform:none; letter-spacing:0; margin-top:-4px;}
+  .field input[type=text], .field input[type=email], .field input[type=number], .field select, .field textarea{
+    font-family:var(--body); font-size:14.5px; color:var(--ink);
+    background:rgba(21,19,14,0.04);
+    border:1px solid rgba(21,19,14,0.25);
+    padding:12px 14px;
+    outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  .field textarea{resize:vertical; min-height:90px; font-family:var(--body);}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--seal); background:rgba(166,54,42,0.05);
+  }
+  .checkgroup{display:flex; flex-wrap:wrap; gap:10px;}
+  .checkgroup label{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--body); text-transform:none; letter-spacing:0; font-weight:500;
+    font-size:13.5px; color:var(--ink);
+    background:rgba(21,19,14,0.04);
+    border:1px solid rgba(21,19,14,0.2);
+    padding:9px 14px; cursor:pointer; transition:all .2s;
+  }
+  .checkgroup input{accent-color:var(--seal);}
+  .checkgroup label:has(input:checked){
+    background:rgba(166,54,42,0.12); border-color:var(--seal); color:var(--seal-dim);
+  }
+  .radiogroup{display:flex; gap:14px;}
+  .radiogroup label{display:flex; align-items:center; gap:7px; font-family:var(--body); text-transform:none; letter-spacing:0; font-weight:500; font-size:13.5px; cursor:pointer;}
+  .radiogroup input{accent-color:var(--seal);}
+
+  .yes-detail{grid-column:1/-1; display:none;}
+  .yes-detail.show{display:flex; flex-direction:column; gap:8px;}
+
+  .submit-row{
+    grid-column:1/-1; display:flex; align-items:center; justify-content:space-between;
+    margin-top:12px; flex-wrap:wrap; gap:20px;
+  }
+  .submit-btn{
+    font-family:var(--mono); font-size:13.5px; letter-spacing:0.06em;
+    background:var(--seal); color:var(--paper); border:none; padding:16px 38px;
+    cursor:pointer; transition:all .2s;
+  }
+  .submit-btn:hover{background:var(--seal-dim);}
+  .submit-btn:disabled{opacity:0.6; cursor:wait;}
+  .submit-note{font-size:12px; color:var(--text-faint); font-family:var(--mono); max-width:320px;}
+
+  .form-status{
+    grid-column:1/-1; display:none; align-items:center; gap:16px;
+    padding:18px 20px; border:1px solid var(--seal); background:rgba(166,54,42,0.06);
+    font-size:13.5px; color:var(--seal-dim);
+  }
+  .form-status.show{display:flex;}
+  .form-status.error{border-color:#8a8a8a; background:rgba(0,0,0,0.03); color:#555;}
+
+  @media (max-width:760px){
+    form{padding:32px 22px;}
+    .form-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:60px 0 40px; border-top:1px solid var(--line);}
+  .foot-grid{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;}
+  footer .brand{margin-bottom:10px;}
+  footer p{font-size:12.5px; color:var(--text-faint); font-family:var(--mono);}
+  .foot-links{display:flex; gap:22px;}
+  .foot-links a{font-size:13px; color:var(--text-soft); text-decoration:none; transition:color .2s;}
+  .foot-links a:hover{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="mark">龍</span>RONNIN STUDIOS</div>
+    <div class="navlinks">
+      <a href="#about">Studio</a>
+      <a href="#roles">Roles We Need</a>
+      <a href="#process">Process</a>
+    </div>
+    <a href="#apply" class="nav-cta">APPLY</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-kanji">浪</div>
+  <svg class="hero-brush" viewBox="0 0 600 60" fill="none">
+    <path d="M10 40 Q 150 5, 300 35 T 590 20" stroke="#C9A44C" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+  </svg>
+  <div class="hero-inner">
+    <div class="eyebrow">ROBLOX DEVELOPMENT STUDIO</div>
+    <h1>RONNIN<br>STUDIOS</h1>
+    <p class="sub">A home for developers who forge their own path rather than follow one. We're looking for people who want to build lasting, quality games on Roblox.</p>
+    <div class="hero-ctas">
+      <a href="#apply" class="btn-primary">GO TO APPLICATION →</a>
+      <a href="#about" class="btn-ghost">MEET THE STUDIO</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>SCROLL DOWN</span><span class="line"></span></div>
+</header>
+
+<div class="divider"><svg viewBox="0 0 1200 34" preserveAspectRatio="none"><path d="M0 17 Q 300 2, 600 18 T 1200 15" stroke="#C9A44C" stroke-width="1" fill="none" opacity="0.35"/></svg></div>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <div class="eyebrow">STUDIO</div>
+        <h2 style="font-size:clamp(26px,3.6vw,38px); margin-bottom:22px; color:var(--paper); line-height:1.25;">No single blade cuts alone.</h2>
+        <p>Ronnin Studios is a game development studio bringing together independent creators on Roblox. Our goal isn't one-off projects — it's games with solid gameplay, art, and systems that we can keep building on.</p>
+        <p>Production, scripting, design, and art all work under one roof. Everyone has a say in their own field, and decisions are made together.</p>
+        <p>We're growing the team right now. Fill out the form below to apply to the studio, and tell us where you're strong and where you've worked before.</p>
+      </div>
+      <div class="about-side">
+        <svg class="seal-stamp" data-seal viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="54" stroke="#A6362A" stroke-width="4"/>
+          <circle cx="60" cy="60" r="44" stroke="#A6362A" stroke-width="1.5"/>
+          <text x="60" y="70" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="34" fill="#A6362A">浪</text>
+        </svg>
+        <div class="txt"><b>WHY "RONNIN"?</b>A masterless samurai carves their own path. This studio works the same way — shaped by the team's shared vision, not a fixed mold.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roles" id="roles">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">ROLES WE NEED</div>
+      <h2>Where are you strongest?</h2>
+      <p>If you have experience in any of the areas below, we want to hear from you. You don't need to be an expert — a body of work and a willingness to learn is enough.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="role-grid">
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21l6-6M14 3l7 7-3 3-7-7 3-3zM11 6l-7 7v3h3l7-7"/></svg>
+        <h3>Builder</h3>
+        <p>Map, environment, and level design. People who can shape space and atmosphere in Roblox Studio.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4L2 12l6 8M16 4l6 8-6 8"/></svg>
+        <h3>Scripter</h3>
+        <p>Developers who build gameplay mechanics, systems, and server-client architecture in Lua.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M9 9v11"/></svg>
+        <h3>UI/UX Designer</h3>
+        <p>Menu and HUD design. The people who shape how a game "feels" to play.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+        <h3>3D Modeler</h3>
+        <p>Character, prop, and item modeling. Artists comfortable in Blender or similar tools.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12c2-4 4-6 8-6s6 2 8 6-4 6-8 6-6-2-8-6z"/><circle cx="12" cy="12" r="2"/></svg>
+        <h3>Animator</h3>
+        <p>Character and object animation. People who bring weight and emotion to movement.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        <h3>VFX Artist</h3>
+        <p>Particle effects, explosions, spells. People who bring visual energy to a game.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <h3>Sound & Music</h3>
+        <p>Music production and sound design. People who build the game's atmosphere by ear.</p>
+      </div>
+      <div class="role-card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="1"/><path d="M8 21h8M12 18v3"/></svg>
+        <h3>Producer / PM</h3>
+        <p>Project tracking, team coordination, and prioritization. The people who keep things from falling apart.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">PROCESS</div>
+      <h2>The path to joining</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>Submit your application</h3>
+        <p>Fill out the form below: tell us briefly about your experience, your area of expertise, and past work.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Review</h3>
+        <p>The team reviews your application and portfolio, if you have one. We usually get back to you within a few days.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>Interview</h3>
+        <p>A short chat over Discord — we'd like to get to know you and how you like to work.</p>
+      </div>
+      <div class="step">
+        <span class="num">04</span>
+        <h3>Join the team</h3>
+        <p>You get placed on a suitable project and join the studio's active roster of developers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="apply" id="apply">
+  <div class="wrap">
+    <div class="apply-head">
+      <div class="section-head">
+        <div class="eyebrow">APPLICATION</div>
+        <h2>Introduce yourself</h2>
+        <p>Tell us how long you've been doing this, where you're strongest, and whether you've worked with a group before.</p>
+      </div>
+    </div>
+
+    <form id="applyForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="username">Roblox username</label>
+          <input type="text" id="username" name="username" required>
+        </div>
+        <div class="field">
+          <label for="discord">Discord username</label>
+          <input type="text" id="discord" name="discord" placeholder="e.g. name.tag" required>
+        </div>
+
+        <div class="field">
+          <label for="duration">How long have you been developing?</label>
+          <select id="duration" name="duration" required>
+            <option value="">Select</option>
+            <option>Less than 6 months</option>
+            <option>6 months – 1 year</option>
+            <option>1 – 2 years</option>
+            <option>2 – 4 years</option>
+            <option>More than 4 years</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="portfolio">Portfolio / DevForum / YouTube link</label>
+          <input type="text" id="portfolio" name="portfolio" placeholder="leave a link if you have one">
+          <span class="hint">Leave blank if you don't have one.</span>
+        </div>
+
+        <div class="field full">
+          <label>Which area(s) are you strong in?</label>
+          <div class="checkgroup">
+            <label><input type="checkbox" name="area" value="Builder">Builder</label>
+            <label><input type="checkbox" name="area" value="Scripter">Scripter</label>
+            <label><input type="checkbox" name="area" value="UI/UX">UI/UX Design</label>
+            <label><input type="checkbox" name="area" value="Modeling">3D Modeling</label>
+            <label><input type="checkbox" name="area" value="Animation">Animation</label>
+            <label><input type="checkbox" name="area" value="VFX">VFX</label>
+            <label><input type="checkbox" name="area" value="Sound/Music">Sound & Music</label>
+            <label><input type="checkbox" name="area" value="Production">Production / PM</label>
+            <label><input type="checkbox" name="area" value="Other">Other</label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Have you worked with a group or studio before?</label>
+          <div class="radiogroup">
+            <label><input type="radio" name="groupExperience" value="Yes" required>Yes</label>
+            <label><input type="radio" name="groupExperience" value="No" required>No</label>
+          </div>
+        </div>
+        <div class="field full yes-detail" id="groupDetailWrap">
+          <label for="groupDetail">Which group(s)? What did you do there, and for how long?</label>
+          <textarea id="groupDetail" name="groupDetail" placeholder="e.g. Worked at XYZ Studios for 5 months as a builder, responsible for map and prop design."></textarea>
+        </div>
+
+        <div class="field full">
+          <label for="experience">Briefly describe your experience</label>
+          <span class="hint" style="margin-top:0;">What tools do you use, what work are you most proud of, what are you best at?</span>
+          <textarea id="experience" name="experience" required></textarea>
+        </div>
+
+        <div class="field full">
+          <label for="why">Why do you want to join Ronnin Studios?</label>
+          <textarea id="why" name="why"></textarea>
+        </div>
+
+        <div class="form-status" id="formStatus"></div>
+
+        <div class="submit-row">
+          <span class="submit-note">Once you submit, the team will review your application and get back to you on Discord within a few days.</span>
+          <button type="submit" class="submit-btn" id="submitBtn">SUBMIT APPLICATION</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">RONNIN STUDIOS</div>
+        <p>This is an independent Roblox development community and is not affiliated with Roblox Corporation.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#about">Studio</a>
+        <a href="#roles">Roles We Need</a>
+        <a href="#apply">Apply</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- Seal stamp reveal on scroll ----
+  const seals = document.querySelectorAll('[data-seal]');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.classList.add('stamped');
+    });
+  }, {threshold:0.4});
+  seals.forEach(s=>io.observe(s));
+
+  // ---- Show/hide group-experience detail field ----
+  const radios = document.querySelectorAll('input[name="groupExperience"]');
+  const detailWrap = document.getElementById('groupDetailWrap');
+  radios.forEach(r=>{
+    r.addEventListener('change', ()=>{
+      if(r.value === 'Yes' && r.checked){
+        detailWrap.classList.add('show');
+        document.getElementById('groupDetail').required = true;
+      } else if (r.checked){
+        detailWrap.classList.remove('show');
+        document.getElementById('groupDetail').required = false;
+      }
+    });
+  });
+
+  // ---- Form submission ----
+  // Before using this form on your live site, replace WEBHOOK_URL below
+  // with your own Discord webhook link (in Discord: Server Settings ->
+  // Integrations -> Create Webhook). Applications will then be posted
+  // straight to your Discord channel. If left blank, the form falls back
+  // to opening a pre-filled email instead.
+  const WEBHOOK_URL = ""; // e.g. "https://discord.com/api/webhooks/xxxx/xxxx"
+  const FALLBACK_EMAIL = "apply@ronninstudios.com"; // replace with your own email
+
+  const form = document.getElementById('applyForm');
+  const statusBox = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function showStatus(msg, isError){
+    statusBox.textContent = msg;
+    statusBox.classList.add('show');
+    statusBox.classList.toggle('error', !!isError);
+  }
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const data = new FormData(form);
+    const areas = data.getAll('area').join(', ') || 'Not specified';
+
+    const lines = [
+      `Roblox username: ${data.get('username')}`,
+      `Discord: ${data.get('discord')}`,
+      `Duration: ${data.get('duration')}`,
+      `Portfolio: ${data.get('portfolio') || '-'}`,
+      `Area(s): ${areas}`,
+      `Group experience: ${data.get('groupExperience')}`,
+      data.get('groupExperience') === 'Yes' ? `Group details: ${data.get('groupDetail')}` : null,
+      `Experience: ${data.get('experience')}`,
+      `Why Ronnin: ${data.get('why') || '-'}`
+    ].filter(Boolean).join('\n');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'SUBMITTING...';
+
+    if (WEBHOOK_URL) {
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            embeds: [{
+              title: 'New Studio Application',
+              description: lines,
+              color: 0xA6362A
+            }]
+          })
+        });
+        if (res.ok) {
+          showStatus('Your application has been sealed and sent. We\'ll get back to you on Discord soon.');
+          form.reset();
+          detailWrap.classList.remove('show');
+        } else {
+          throw new Error('webhook failed');
+        }
+      } catch (err) {
+        showStatus('Something went wrong while sending. Please try again, or reach out to us on Discord.', true);
+      }
+    } else {
+      // If no webhook is set, fall back to opening the user's email
+      // client with a pre-filled subject and body.
+      const subject = encodeURIComponent(`Studio Application — ${data.get('username')}`);
+      const body = encodeURIComponent(lines);
+      window.location.href = `mailto:${FALLBACK_EMAIL}?subject=${subject}&body=${body}`;
+      showStatus('Opening your email client. Just hit send from there to finish up.');
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'SUBMIT APPLICATION';
+  });
+</script>
+
+</body>
+</html>
